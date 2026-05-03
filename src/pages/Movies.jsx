@@ -3,44 +3,64 @@ import { useSearchParams } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import MovieCard from "../components/MovieCard";
 import Footer from "../components/Footer";
-import { moviesData } from "../data/movies";
+import { searchMovies, fetchPopularMovies } from "../services/api";
 import { FiSearch } from "react-icons/fi";
 
 export default function Movies() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [searchQuery, setSearchQuery] = useState(searchParams.get("search") || "");
+  const [movies, setMovies] = useState([]);
   const [selectedGenre, setSelectedGenre] = useState("All");
+  const [isLoading, setIsLoading] = useState(false);
 
-  // Update URL when search query changes
+  // Fetch movies based on search query
   useEffect(() => {
-    if (searchQuery) {
-      setSearchParams({ search: searchQuery });
-    } else {
-      setSearchParams({});
-    }
+    const loadMovies = async () => {
+      setIsLoading(true);
+      try {
+        let results;
+        if (searchQuery.trim()) {
+          results = await searchMovies(searchQuery);
+          setSearchParams({ search: searchQuery });
+        } else {
+          results = await fetchPopularMovies();
+          setSearchParams({});
+        }
+        setMovies(results);
+      } catch (error) {
+        console.error("Error loading movies:", error);
+        setMovies([]);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    // Debounce search
+    const timer = setTimeout(() => {
+      loadMovies();
+    }, 500);
+
+    return () => clearTimeout(timer);
   }, [searchQuery, setSearchParams]);
 
-  // Get unique genres
+  // Get unique genres from fetched movies
   const genres = useMemo(() => {
     const genreSet = new Set(
-      moviesData.flatMap((movie) =>
+      movies.flatMap((movie) =>
         movie.genre.split(", ").map((g) => g.trim())
       )
     );
     return ["All", ...Array.from(genreSet).sort()];
-  }, []);
+  }, [movies]);
 
-  // Filter movies
+  // Filter movies by genre
   const filteredMovies = useMemo(() => {
-    return moviesData.filter((movie) => {
-      const matchesSearch = movie.title
-        .toLowerCase()
-        .includes(searchQuery.toLowerCase());
+    return movies.filter((movie) => {
       const matchesGenre =
         selectedGenre === "All" || movie.genre.includes(selectedGenre);
-      return matchesSearch && matchesGenre;
+      return matchesGenre;
     });
-  }, [searchQuery, selectedGenre]);
+  }, [movies, selectedGenre]);
 
   return (
     <div className="min-h-screen bg-black text-white overflow-x-hidden">
@@ -87,7 +107,13 @@ export default function Movies() {
       {/* Movies Grid */}
       <div className="px-4 sm:px-6 lg:px-8 py-12">
         <div className="max-w-7xl mx-auto">
-          {filteredMovies.length > 0 ? (
+          {isLoading ? (
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+              {[...Array(8)].map((_, i) => (
+                <div key={i} className="bg-gray-800 rounded-xl h-80 animate-pulse" />
+              ))}
+            </div>
+          ) : filteredMovies.length > 0 ? (
             <>
               <p className="text-gray-400 text-sm mb-8">
                 Showing {filteredMovies.length} result

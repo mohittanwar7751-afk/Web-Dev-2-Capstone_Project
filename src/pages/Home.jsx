@@ -3,21 +3,40 @@ import Navbar from "../components/Navbar";
 import HeroBanner from "../components/HeroBanner";
 import SectionRow from "../components/SectionRow";
 import Footer from "../components/Footer";
-import { trendingNow, popularMovies, newReleases } from "../data/movies";
 import { getContinueWatching } from "../utils/storage";
+import {
+  fetchTrendingMovies,
+  fetchPopularMovies,
+  fetchNewReleases,
+} from "../services/api";
 
 export default function Home() {
   const [continueWatching, setContinueWatching] = useState([]);
+  const [trendingNow, setTrendingNow] = useState([]);
+  const [popularMovies, setPopularMovies] = useState([]);
+  const [newReleases, setNewReleases] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // Simulate loading delay
-    const timer = setTimeout(() => {
-      setContinueWatching(getContinueWatching());
-      setIsLoading(false);
-    }, 500);
+    const loadMovies = async () => {
+      try {
+        const [trending, popular, newRels] = await Promise.all([
+          fetchTrendingMovies(),
+          fetchPopularMovies(),
+          fetchNewReleases(),
+        ]);
+        setTrendingNow(trending);
+        setPopularMovies(popular);
+        setNewReleases(newRels);
+        setContinueWatching(getContinueWatching());
+      } catch (error) {
+        console.error("Error loading movies:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
 
-    return () => clearTimeout(timer);
+    loadMovies();
   }, []);
 
   return (

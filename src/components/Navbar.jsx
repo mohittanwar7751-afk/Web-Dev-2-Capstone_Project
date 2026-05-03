@@ -18,18 +18,18 @@ export default function Navbar() {
   };
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 bg-gradient-to-b from-black via-black/80 to-transparent backdrop-blur-md">
+    <nav className="glass fixed top-0 left-0 right-0 z-50 backdrop-blur-xl border-b border-white/10 shadow-xl">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
           <Link
             to="/"
-            className="flex items-center gap-2 group cursor-pointer"
+            className="flex items-center gap-2 group hover-lift"
           >
-            <div className="text-3xl font-bold bg-gradient-to-r from-red-600 to-red-500 bg-clip-text text-transparent group-hover:from-red-500 group-hover:to-red-400 transition-all">
+            <div className="text-3xl font-bold gradient-text hover-shine">
               OTTFLIX
             </div>
-            <div className="text-xs font-bold text-gray-300 group-hover:text-white transition-all">
+            <div className="text-xs font-bold text-red-500 group-hover:text-red-400 transition-all duration-300">
               PRO
             </div>
           </Link>
@@ -38,27 +38,31 @@ export default function Navbar() {
           <div className="hidden md:flex items-center gap-8">
             <Link
               to="/"
-              className="text-gray-200 hover:text-white transition-colors duration-200 font-medium"
+              className="text-gray-200 hover:text-white transition-all duration-300 font-medium relative group"
             >
               Home
+              <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-to-r from-red-600 to-red-500 group-hover:w-full transition-all duration-300"></span>
             </Link>
             <Link
               to="/movies"
-              className="text-gray-200 hover:text-white transition-colors duration-200 font-medium"
+              className="text-gray-200 hover:text-white transition-all duration-300 font-medium relative group"
             >
               Movies
+              <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-to-r from-red-600 to-red-500 group-hover:w-full transition-all duration-300"></span>
             </Link>
             <Link
               to="/list"
-              className="text-gray-200 hover:text-white transition-colors duration-200 font-medium"
+              className="text-gray-200 hover:text-white transition-all duration-300 font-medium relative group"
             >
               My List
+              <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-to-r from-red-600 to-red-500 group-hover:w-full transition-all duration-300"></span>
             </Link>
             <Link
               to="/profile"
-              className="text-gray-200 hover:text-white transition-colors duration-200 font-medium"
+              className="text-gray-200 hover:text-white transition-all duration-300 font-medium relative group"
             >
               Profile
+              <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-to-r from-red-600 to-red-500 group-hover:w-full transition-all duration-300"></span>
             </Link>
           </div>
 
@@ -66,18 +70,18 @@ export default function Navbar() {
           <div className="hidden md:flex items-center gap-6">
             {/* Search Bar */}
             {searchOpen ? (
-              <form onSubmit={handleSearch} className="flex items-center">
+              <form onSubmit={handleSearch} className="flex items-center animate-in">
                 <input
                   type="text"
                   placeholder="Search movies..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   autoFocus
-                  className="bg-gray-800 text-white px-3 py-1 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-600"
+                  className="glass-dark text-white px-4 py-2 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-600 transition-all duration-300"
                 />
                 <button
                   type="submit"
-                  className="p-2 hover:bg-gray-800 rounded-lg transition-colors ml-2"
+                  className="p-2 hover:text-red-500 rounded-lg transition-all duration-300 ml-2 hover-glow"
                 >
                   <FiSearch className="w-5 h-5 text-gray-300" />
                 </button>
@@ -85,9 +89,9 @@ export default function Navbar() {
             ) : (
               <button 
                 onClick={() => setSearchOpen(true)}
-                className="p-2 hover:bg-gray-800 rounded-lg transition-colors"
+                className="p-2 hover:bg-red-600/20 rounded-lg transition-all duration-300 hover-scale"
               >
-                <FiSearch className="w-5 h-5 text-gray-300" />
+                <FiSearch className="w-5 h-5 text-gray-300 hover:text-red-500" />
               </button>
             )}
           </div>
@@ -95,7 +99,7 @@ export default function Navbar() {
           {/* Mobile Menu Button */}
           <button
             onClick={() => setIsOpen(!isOpen)}
-            className="md:hidden p-2 hover:bg-gray-800 rounded-lg transition-colors"
+            className="md:hidden p-2 hover:bg-gray-800 rounded-lg transition-all duration-300"
           >
             {isOpen ? (
               <FiX className="w-6 h-6 text-white" />
